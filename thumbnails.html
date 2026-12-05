@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Thumbnail Mockups</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='24' y='52' width='208' height='152' rx='24' fill='none' stroke='%2309090b' stroke-width='16'/%3E%3Cpolygon points='108,96 164,128 108,160' fill='%2309090b'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sys: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+            inter: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            youtube: ['Roboto', 'Arial', 'sans-serif'],
+            jakarta: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [data-edit] {
+      outline: none;
+      border-radius: 4px;
+      cursor: text;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    [data-edit]:hover {
+      background-color: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    [data-edit]:focus {
+      background-color: rgba(59, 130, 246, 0.1);
+      box-shadow: 0 0 0 2px #3b82f6;
+    }
+
+    body.exporting [data-edit] {
+      box-shadow: none !important;
+      background-color: transparent !important;
+    }
+    body.exporting .export-hide {
+      display: none !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f5f5f7] dark:bg-[#0a0a0c] text-neutral-900 dark:text-neutral-100 flex flex-col transition-colors duration-150">
+
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#111114]/90 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <nav id="platformBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" aria-label="Platforms"></nav>
+
+        <div class="shrink-0 pl-3 border-l border-neutral-200 dark:border-neutral-800">
+          <button id="themeBtn" type="button" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode" class="w-12 h-12 rounded-2xl flex items-center justify-center bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-700 active:scale-95 transition"></button>
+        </div>
+      </div>
+
+      <div id="templateBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 sm:py-10">
+
+    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-neutral-500 dark:text-neutral-400 mb-6">
+      <span>Tap any text to edit · Tap thumbnail or avatar to upload</span>
+      <span class="hidden sm:inline opacity-40">·</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" data-flag="verified" class="flag-btn px-2.5 py-0.5 rounded-lg text-xs font-medium border transition">Verified</button>
+        <button type="button" data-flag="watched" class="flag-btn px-2.5 py-0.5 rounded-lg text-xs font-medium border transition">Watched</button>
+        <button type="button" data-flag="live" class="flag-btn px-2.5 py-0.5 rounded-lg text-xs font-medium border transition">Live</button>
+        <button type="button" data-flag="neighbors" class="flag-btn px-2.5 py-0.5 rounded-lg text-xs font-medium border transition">Neighbors</button>
+      </div>
+    </div>
+
+    <div id="mockupStage" class="w-full max-w-6xl flex justify-center items-center"></div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3 w-full max-w-md">
+      <button id="downloadBtn" type="button" class="flex-1 min-w-[160px] py-3.5 px-6 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold text-base shadow-sm hover:opacity-90 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+        </svg>
+        <span id="downloadBtnText">Download PNG</span>
+      </button>
+
+      <button id="resetBtn" type="button" class="py-3.5 px-6 rounded-2xl bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 font-semibold text-base hover:bg-neutral-100 dark:hover:bg-neutral-700 active:scale-[0.98] transition">
+        Reset
+      </button>
+    </div>
+  </main>
+
+  <input type="file" id="fileInput" accept="image/*" class="hidden" />
+
+  <script>
+    const PLATFORMS = [
+      {
+        id: 'youtube',
+        name: 'YouTube',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+        templates: [
+          { id: 'yt-scale', label: 'Scale Comparison' },
+          { id: 'yt-home', label: 'Home Card' },
+          { id: 'yt-sidebar', label: 'Sidebar' },
+          { id: 'yt-mobile', label: 'Mobile' },
+          { id: 'yt-search', label: 'Search' },
+          { id: 'yt-shorts', label: 'Shorts' }
+        ]
+      },
+      {
+        id: 'twitch',
+        name: 'Twitch',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>',
+        templates: [
+          { id: 'tw-browse', label: 'Browse Card' },
+          { id: 'tw-mobile', label: 'Mobile Live' },
+          { id: 'tw-vod', label: 'VOD / Offline' }
+        ]
+      },
+      {
+        id: 'tiktok',
+        name: 'TikTok',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>',
+        templates: [
+          { id: 'tt-grid', label: 'Profile Grid' },
+          { id: 'tt-feed', label: 'For You' },
+          { id: 'tt-search', label: 'Search' }
+        ]
+      },
+      {
+        id: 'x',
+        name: 'X (Twitter)',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+        templates: [
+          { id: 'x-video', label: 'Video Card' },
+          { id: 'x-link', label: 'Link Card' },
+          { id: 'x-media', label: 'Media Post' }
+        ]
+      },
+      {
+        id: 'spotify',
+        name: 'Spotify',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>',
+        templates: [
+          { id: 'sp-episode', label: 'Video Episode' },
+          { id: 'sp-row', label: 'Playlist Row' },
+          { id: 'sp-pick', label: 'Artist Pick' }
+        ]
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>',
+        templates: [
+          { id: 'ig-reel', label: 'Reel Cover' },
+          { id: 'ig-feed', label: 'Feed Post' },
+          { id: 'ig-explore', label: 'Explore Grid' }
+        ]
+      },
+      {
+        id: 'discord',
+        name: 'Discord',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
+        templates: [
+          { id: 'dc-embed', label: 'Link Embed' },
+          { id: 'dc-media', label: 'Attachment' },
+          { id: 'dc-stage', label: 'Event Card' }
+        ]
+      },
+      {
+        id: 'linkedin',
+        name: 'LinkedIn',
+        svg: '<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>',
+        templates: [
+          { id: 'li-video', label: 'Video Post' },
+          { id: 'li-link', label: 'Link Card' }
+        ]
+      }
+    ];
+
+    const NEIGHBORS = [
+      { title: 'Why Modern Camera Sensors Are Hitting a Physics Wall', channel: 'Optics Lab', views: '418K views', time: '2 days ago', duration: '18:42', bg: 'linear-gradient(135deg,#1e293b,#334155)' },
+      { title: 'I Built a Mechanical Keyboard From Scratch in 48 Hours', channel: 'Maker Bench', views: '89K views', time: '5 hours ago', duration: '14:09', bg: 'linear-gradient(135deg,#3f3f46,#18181b)' },
+      { title: 'Minimal Desk Setup Tour 2026 — No Cables, Just Focus', channel: 'Studio North', views: '1.2M views', time: '3 weeks ago', duration: '11:26', bg: 'linear-gradient(135deg,#27272a,#52525b)' }
+    ];
+
+    function getDefaultState() {
+      return {
+        title: 'Write your video title here',
+        channel: 'Channel Name',
+        views: '142K views',
+        time: '3 hours ago',
+        duration: '12:34',
+        domain: 'youtube.com',
+        verified: true,
+        watched: false,
+        live: false,
+        neighbors: true,
+        images: {}
+      };
+    }
+
+    const app = {
+      dark: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+      platform: 'youtube',
+      template: 'yt-scale',
+      data: getDefaultState()
+    };
+
+    let activeImgSlot = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function edAttr(key) {
+      return `contenteditable="true" spellcheck="false" data-edit="${key}"`;
+    }
+
+    function updateFavicon() {
+      const favicon = document.getElementById('favicon');
+      if (!favicon) return;
+      const fill = app.dark ? '%23ffffff' : '%2309090b';
+      favicon.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='24' y='52' width='208' height='152' rx='24' fill='none' stroke='${fill}' stroke-width='16'/%3E%3Cpolygon points='108,96 164,128 108,160' fill='${fill}'/%3E%3C/svg%3E`;
+    }
+
+    function ytColors() {
+      return app.dark
+        ? { bg: '#0f0f0f', soft: '#272727', text: '#f1f1f1', muted: '#aaaaaa', border: '#272727' }
+        : { bg: '#ffffff', soft: '#f2f2f2', text: '#0f0f0f', muted: '#606060', border: '#e5e5e5' };
+    }
+
+    function ytVerified(color) {
+      if (!app.data.verified) return '';
+      return `<svg class="w-[14px] h-[14px] shrink-0 inline-block ml-1 -mt-0.5" viewBox="0 0 24 24" fill="${color}"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"/></svg>`;
+    }
+
+    function ytKebab(color) {
+      return `<svg class="w-5 h-5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="${color}"><path d="M12 16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zM10.5 12c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5zm0-6c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5z"/></svg>`;
+    }
+
+    function avatarSlot(sizePx = 36, isNeighbor = false, idx = 0) {
+      const palette = ['#3b82f6', '#10b981', '#f59e0b'];
+      if (!isNeighbor && app.data.images.avatar) {
+        return `<div data-slot="avatar" title="Tap to change avatar" style="width:${sizePx}px;height:${sizePx}px" class="rounded-full overflow-hidden shrink-0 cursor-pointer select-none">
+          <img src="${app.data.images.avatar}" class="w-full h-full object-cover pointer-events-none" alt="" />
+        </div>`;
+      }
+      const bg = isNeighbor ? palette[idx % palette.length] : (app.dark ? '#27272a' : '#d4d4d8');
+      const letter = isNeighbor ? NEIGHBORS[idx].channel[0] : (app.data.channel[0] || 'C').toUpperCase();
+      return `<div ${!isNeighbor ? 'data-slot="avatar" title="Tap to upload avatar"' : ''} style="width:${sizePx}px;height:${sizePx}px;background:${bg}" class="rounded-full shrink-0 flex items-center justify-center text-white font-semibold text-xs select-none ${!isNeighbor ? 'cursor-pointer hover:opacity-85 transition' : ''}">${escapeHtml(letter)}</div>`;
+    }
+
+    function thumbSlot(radiusCls = 'rounded-xl', compact = false, isNeighbor = false, idx = 0) {
+      const d = app.data;
+      const item = isNeighbor ? NEIGHBORS[idx] : d;
+      const padPos = compact ? 'bottom-1 right-1' : 'bottom-2 right-2';
+
+      let body = '';
+      if (isNeighbor) {
+        body = `<div class="w-full h-full" style="background:${item.bg}"></div>`;
+      } else if (d.images.thumb) {
+        body = `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />`;
+      } else {
+        body = `<div class="w-full h-full flex flex-col items-center justify-center gap-1 text-neutral-500 dark:text-neutral-400" style="background:${app.dark ? '#1c1c20' : '#ebebf0'}">
+          <svg class="w-7 h-7 stroke-current fill-none pointer-events-none" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          ${!compact ? '<span class="text-[11px] font-medium opacity-80 pointer-events-none">Tap to upload thumbnail</span>' : ''}
+        </div>`;
+      }
+
+      const badge = (!isNeighbor && d.live)
+        ? `<span class="absolute ${padPos} px-1.5 py-[1px] rounded-[4px] bg-[#cc0000]/95 text-white text-[11px] font-medium tracking-wide leading-[16px]">● LIVE</span>`
+        : (item.duration
+            ? `<span class="absolute ${padPos} px-1 py-[1px] rounded-[4px] bg-black/80 text-white text-[12px] font-medium tracking-[0.35px] leading-[16px] ${!isNeighbor ? 'cursor-text' : ''}" ${!isNeighbor ? edAttr('duration') : ''}>${escapeHtml(item.duration)}</span>`
+            : '');
+
+      const progress = (!isNeighbor && d.watched)
+        ? `<div class="absolute bottom-0 inset-x-0 h-[4px] bg-white/30 pointer-events-none"><div class="h-full w-[62%] bg-[#ff0000]"></div></div>`
+        : '';
+
+      return `<div ${!isNeighbor ? 'data-slot="thumb" title="Tap to upload thumbnail"' : ''} class="relative w-full aspect-video ${radiusCls} overflow-hidden shrink-0 select-none ${!isNeighbor ? 'cursor-pointer' : ''}">${body}${badge}${progress}</div>`;
+    }
+
+    function ytHomeCard(isNeighbor = false, idx = 0, fixedWidth = null) {
+      const c = ytColors();
+      const item = isNeighbor ? NEIGHBORS[idx] : app.data;
+      const e = (k) => (!isNeighbor ? edAttr(k) : '');
+      const styleW = fixedWidth ? `style="width:${fixedWidth}px"` : '';
+      return `
+        <div ${styleW} class="flex flex-col font-youtube shrink-0 ${fixedWidth ? '' : 'w-full min-w-0'}">
+          ${thumbSlot('rounded-xl', fixedWidth && fixedWidth <= 220, isNeighbor, idx)}
+          <div class="flex items-start gap-3 mt-3 pr-1">
+            <div class="mt-0.5">${avatarSlot(fixedWidth && fixedWidth <= 220 ? 28 : 36, isNeighbor, idx)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="clamp-2 ${fixedWidth && fixedWidth <= 220 ? 'text-[13px] leading-[18px]' : 'text-[16px] leading-[22px]'} font-medium" style="color:${c.text}" ${e('title')}>${escapeHtml(item.title)}</div>
+              <div class="text-[13px] leading-[18px] mt-1 flex items-center" style="color:${c.muted}">
+                <span class="truncate" ${e('channel')}>${escapeHtml(item.channel)}</span>
+                ${!isNeighbor ? ytVerified(c.muted) : ''}
+              </div>
+              <div class="text-[13px] leading-[18px] truncate" style="color:${c.muted}">
+                <span ${e('views')}>${escapeHtml(item.views)}</span> • <span ${e('time')}>${escapeHtml(item.time)}</span>
+              </div>
+            </div>
+            <div class="-mr-2 mt-0.5">${ytKebab(c.text)}</div>
+          </div>
+        </div>`;
+    }
+
+    function ytSidebarCard(isNeighbor = false, idx = 0) {
+      const c = ytColors();
+      const item = isNeighbor ? NEIGHBORS[idx] : app.data;
+      const e = (k) => (!isNeighbor ? edAttr(k) : '');
+      return `
+        <div class="flex items-start gap-2 font-youtube w-[396px] max-w-full shrink-0">
+          <div class="w-[168px] shrink-0">${thumbSlot('rounded-lg', true, isNeighbor, idx)}</div>
+          <div class="flex-1 min-w-0 pr-1">
+            <div class="clamp-2 text-[14px] font-medium leading-[20px]" style="color:${c.text}" ${e('title')}>${escapeHtml(item.title)}</div>
+            <div class="text-[12px] leading-[18px] mt-1 flex items-center" style="color:${c.muted}">
+              <span class="truncate" ${e('channel')}>${escapeHtml(item.channel)}</span>
+              ${!isNeighbor ? ytVerified(c.muted) : ''}
+            </div>
+            <div class="text-[12px] leading-[18px] truncate" style="color:${c.muted}">
+              <span ${e('views')}>${escapeHtml(item.views)}</span> • <span ${e('time')}>${escapeHtml(item.time)}</span>
+            </div>
+          </div>
+          <div class="-mr-1">${ytKebab(c.text)}</div>
+        </div>`;
+    }
+
+    function ytMobileCard(isNeighbor = false, idx = 0) {
+      const c = ytColors();
+      const item = isNeighbor ? NEIGHBORS[idx] : app.data;
+      const e = (k) => (!isNeighbor ? edAttr(k) : '');
+      return `
+        <div class="flex flex-col font-youtube w-[340px] max-w-full shrink-0">
+          ${thumbSlot('rounded-none', false, isNeighbor, idx)}
+          <div class="flex items-start gap-3 px-3 pt-3 pb-3.5">
+            ${avatarSlot(36, isNeighbor, idx)}
+            <div class="flex-1 min-w-0">
+              <div class="clamp-2 text-[14px] font-medium leading-[19px]" style="color:${c.text}" ${e('title')}>${escapeHtml(item.title)}</div>
+              <div class="text-[12px] leading-[16px] mt-1 clamp-1" style="color:${c.muted}">
+                <span ${e('channel')}>${escapeHtml(item.channel)}</span> · <span ${e('views')}>${escapeHtml(item.views)}</span> · <span ${e('time')}>${escapeHtml(item.time)}</span>
+              </div>
+            </div>
+            <div class="-mr-1">${ytKebab(c.text)}</div>
+          </div>
+        </div>`;
+    }
+
+    function ytSearchCard(isNeighbor = false, idx = 0) {
+      const c = ytColors();
+      const item = isNeighbor ? NEIGHBORS[idx] : app.data;
+      const e = (k) => (!isNeighbor ? edAttr(k) : '');
+      return `
+        <div class="flex flex-col sm:flex-row items-start gap-4 font-youtube w-full">
+          <div class="w-full sm:w-[360px] shrink-0">${thumbSlot('rounded-xl', false, isNeighbor, idx)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="clamp-2 text-[18px] font-normal leading-[26px]" style="color:${c.text}" ${e('title')}>${escapeHtml(item.title)}</div>
+              ${ytKebab(c.text)}
+            </div>
+            <div class="text-[12px] leading-[18px] mt-0.5" style="color:${c.muted}">
+              <span ${e('views')}>${escapeHtml(item.views)}</span> • <span ${e('time')}>${escapeHtml(item.time)}</span>
+            </div>
+            <div class="flex items-center gap-2 my-3">
+              ${avatarSlot(24, isNeighbor, idx)}
+              <span class="text-[12px]" style="color:${c.muted}" ${e('channel')}>${escapeHtml(item.channel)}</span>
+              ${!isNeighbor ? ytVerified(c.muted) : ''}
+            </div>
+            <div class="text-[12px] leading-[18px] clamp-2" style="color:${c.muted}">
+              Previewing how title length, contrast, and thumbnail framing read inside search results.
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStage() {
+      const c = ytColors();
+      const d = app.data;
+      let html = '';
+
+      switch (app.template) {
+        case 'yt-scale':
+          html = `
+            <div class="w-full rounded-3xl p-5 sm:p-7 border shadow-sm overflow-x-auto" style="background:${c.bg};border-color:${c.border}">
+              <div class="flex flex-wrap items-start gap-7">
+                <div class="flex flex-col gap-2 shrink-0">
+                  <span class="text-xs font-medium" style="color:${c.muted}">Desktop Home · ~360px</span>
+                  ${ytHomeCard(false, 0, 360)}
+                </div>
+                <div class="flex flex-col gap-2 shrink-0">
+                  <span class="text-xs font-medium" style="color:${c.muted}">Mobile Feed · ~340px</span>
+                  <div class="rounded-2xl overflow-hidden border" style="border-color:${c.border}">
+                    ${ytMobileCard(false, 0)}
+                  </div>
+                </div>
+                <div class="flex flex-col gap-5 shrink-0">
+                  <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium" style="color:${c.muted}">Sidebar · 168px thumb</span>
+                    ${ytSidebarCard(false, 0)}
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <span class="text-xs font-medium" style="color:${c.muted}">Compact Card · ~200px</span>
+                    ${ytHomeCard(false, 0, 200)}
+                  </div>
+                </div>
+              </div>
+              ${d.neighbors ? `
+                <div class="mt-7 pt-6 border-t" style="border-color:${c.border}">
+                  <div class="text-xs font-medium mb-4" style="color:${c.muted}">Feed Neighbors</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    ${NEIGHBORS.map((_, i) => ytHomeCard(true, i)).join('')}
+                  </div>
+                </div>` : ''}
+            </div>`;
+          break;
+
+        case 'yt-home':
+          html = `
+            <div class="w-[380px] max-w-full rounded-3xl p-4 border shadow-sm" style="background:${c.bg};border-color:${c.border}">
+              ${ytHomeCard(false, 0)}
+            </div>`;
+          break;
+
+        case 'yt-sidebar':
+          html = `
+            <div class="w-[428px] max-w-full rounded-3xl p-4 border shadow-sm" style="background:${c.bg};border-color:${c.border}">
+              ${ytSidebarCard(false, 0)}
+            </div>`;
+          break;
+
+        case 'yt-mobile':
+          html = `
+            <div class="w-[360px] max-w-full rounded-3xl overflow-hidden border shadow-sm" style="background:${c.bg};border-color:${c.border}">
+              ${ytMobileCard(false, 0)}
+            </div>`;
+          break;
+
+        case 'yt-search':
+          html = `
+            <div class="w-[680px] max-w-full rounded-3xl p-5 border shadow-sm" style="background:${c.bg};border-color:${c.border}">
+              ${ytSearchCard(false, 0)}
+            </div>`;
+          break;
+
+        case 'yt-shorts':
+          html = `
+            <div class="w-[340px] aspect-[9/16] max-w-full rounded-3xl overflow-hidden relative border border-neutral-800 bg-neutral-900 text-white flex flex-col justify-end shadow-sm">
+              <div data-slot="thumb" title="Tap to upload Shorts cover" class="absolute inset-0 cursor-pointer">
+                ${d.images.thumb
+                  ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />`
+                  : `<div class="w-full h-full bg-neutral-800 flex items-center justify-center text-xs text-neutral-400">Tap to upload cover</div>`
+                }
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none"></div>
+              <div class="relative z-10 p-4 flex flex-col gap-1.5">
+                <div class="flex items-center gap-2">
+                  ${avatarSlot(32, false, 0)}
+                  <span class="text-sm font-medium" ${edAttr('channel')}>@${escapeHtml(d.channel.toLowerCase().replace(/\s+/g, ''))}</span>
+                </div>
+                <div class="clamp-2 text-sm font-medium leading-snug" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+              </div>
+            </div>`;
+          break;
+
+        // Twitch
+        case 'tw-browse': {
+          const bg = app.dark ? '#18181b' : '#ffffff';
+          const border = app.dark ? '#303038' : '#e5e7eb';
+          html = `
+            <div class="w-[380px] max-w-full rounded-3xl p-4 border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-neutral-900">
+                ${thumbSlot('rounded-none', true, false, 0)}
+                <span class="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded bg-[#eb0400] text-white text-[11px] font-bold uppercase pointer-events-none">LIVE</span>
+              </div>
+              <div class="flex items-start gap-2.5 mt-2.5">
+                ${avatarSlot(36, false, 0)}
+                <div class="min-w-0 flex-1">
+                  <div class="clamp-1 text-sm font-bold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                  <div class="text-xs mt-0.5 truncate" style="color:${c.muted}" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+                  <div class="text-xs truncate" style="color:${c.muted}">Just Chatting</div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'tw-mobile': {
+          const bg = app.dark ? '#18181b' : '#ffffff';
+          const border = app.dark ? '#303038' : '#e5e7eb';
+          html = `
+            <div class="w-[380px] max-w-full rounded-3xl p-4 border shadow-sm font-inter flex items-start gap-3" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="w-[136px] shrink-0">${thumbSlot('rounded-lg', true, false, 0)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  ${avatarSlot(20, false, 0)}
+                  <span class="text-sm font-bold truncate" ${edAttr('channel')}>${escapeHtml(d.channel)}</span>
+                </div>
+                <div class="clamp-2 text-xs leading-snug mt-1" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="text-xs mt-0.5" style="color:${c.muted}">Just Chatting</div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'tw-vod': {
+          const bg = app.dark ? '#18181b' : '#ffffff';
+          const border = app.dark ? '#303038' : '#e5e7eb';
+          html = `
+            <div class="w-[420px] max-w-full rounded-3xl p-4 border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              ${thumbSlot('rounded-xl', false, false, 0)}
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="clamp-1 text-sm font-bold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                  <div class="text-xs mt-0.5" style="color:${c.muted}"><span ${edAttr('channel')}>${escapeHtml(d.channel)}</span> · <span ${edAttr('views')}>${escapeHtml(d.views)}</span></div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        // TikTok
+        case 'tt-grid': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[240px] max-w-full rounded-3xl p-3 border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload cover" class="relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer bg-neutral-900">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800 flex items-center justify-center text-xs text-neutral-400">Tap to upload</div>`}
+                <div class="absolute bottom-2.5 left-2.5 text-white text-xs font-semibold" ${edAttr('views')}>▷ ${escapeHtml(d.views.split(' ')[0])}</div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'tt-feed': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[340px] max-w-full rounded-3xl overflow-hidden border shadow-sm font-inter relative bg-neutral-900 text-white" style="border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload cover" class="aspect-[3/4] w-full cursor-pointer">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800 flex items-center justify-center text-xs text-neutral-400">Tap to upload</div>`}
+              </div>
+              <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 to-transparent pointer-events-none">
+                <div class="text-sm font-bold pointer-events-auto" ${edAttr('channel')}>@${escapeHtml(d.channel.toLowerCase().replace(/\s+/g, ''))}</div>
+                <div class="clamp-2 text-xs mt-1 pointer-events-auto" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'tt-search': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[420px] max-w-full rounded-3xl p-4 border shadow-sm font-inter flex items-center gap-3.5" style="background:${bg};color:${c.text};border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload cover" class="w-24 aspect-[3/4] rounded-lg overflow-hidden shrink-0 cursor-pointer bg-neutral-900">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800"></div>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="clamp-2 text-sm font-bold leading-snug" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="flex items-center gap-2 mt-2 text-xs" style="color:${c.muted}">
+                  ${avatarSlot(20, false, 0)}
+                  <span class="truncate" ${edAttr('channel')}>${escapeHtml(d.channel)}</span>
+                  <span ${edAttr('views')}>· ${escapeHtml(d.views)}</span>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        // X (Twitter)
+        case 'x-video': {
+          const bg = app.dark ? '#000000' : '#ffffff';
+          const border = app.dark ? '#2f3336' : '#e5e7eb';
+          html = `
+            <div class="w-[560px] max-w-full rounded-3xl p-5 border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="flex gap-3">
+                ${avatarSlot(40, false, 0)}
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 text-[15px]">
+                    <span class="font-bold truncate" ${edAttr('channel')}>${escapeHtml(d.channel)}</span>
+                    <span class="truncate" style="color:${c.muted}" ${edAttr('time')}>· ${escapeHtml(d.time)}</span>
+                  </div>
+                  <div class="text-[15px] mt-1 mb-3 leading-snug" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                  <div class="rounded-2xl overflow-hidden border" style="border-color:${border}">${thumbSlot('rounded-none', false, false, 0)}</div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'x-link': {
+          const bg = app.dark ? '#000000' : '#ffffff';
+          const border = app.dark ? '#2f3336' : '#e5e7eb';
+          html = `
+            <div class="w-[520px] max-w-full rounded-3xl p-5 border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="rounded-2xl overflow-hidden border" style="border-color:${border}">
+                ${thumbSlot('rounded-none', false, false, 0)}
+                <div class="p-3 border-t" style="border-color:${border}">
+                  <div class="text-xs" style="color:${c.muted}" ${edAttr('domain')}>${escapeHtml(d.domain)}</div>
+                  <div class="clamp-1 text-sm font-medium mt-0.5" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'x-media': {
+          const bg = app.dark ? '#000000' : '#ffffff';
+          const border = app.dark ? '#2f3336' : '#e5e7eb';
+          html = `
+            <div class="w-[520px] max-w-full rounded-3xl p-5 border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="rounded-2xl overflow-hidden border" style="border-color:${border}">${thumbSlot('rounded-none', false, false, 0)}</div>
+              <div class="text-xs mt-2.5 flex items-center justify-between" style="color:${c.muted}">
+                <span ${edAttr('channel')}>${escapeHtml(d.channel)}</span>
+                <span ${edAttr('views')}>${escapeHtml(d.views)}</span>
+              </div>
+            </div>`;
+          break;
+        }
+
+        // Spotify
+        case 'sp-episode': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const soft = app.dark ? '#1f1f1f' : '#f3f4f6';
+          const border = app.dark ? '#282828' : '#e5e7eb';
+          html = `
+            <div class="w-[520px] max-w-full rounded-3xl p-5 border shadow-sm font-jakarta" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="flex items-center gap-4 p-3 rounded-2xl" style="background:${soft}">
+                <div data-slot="thumb" title="Tap to upload cover" class="w-24 h-24 rounded-xl overflow-hidden shrink-0 cursor-pointer bg-neutral-800">
+                  ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full flex items-center justify-center text-xs text-neutral-400">Cover</div>`}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#1ed760]">Episode</div>
+                  <div class="clamp-2 text-base font-bold mt-1 leading-snug" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                  <div class="text-xs mt-1 truncate" style="color:${c.muted}"><span ${edAttr('channel')}>${escapeHtml(d.channel)}</span> · <span ${edAttr('duration')}>${escapeHtml(d.duration)}</span></div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'sp-row': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#282828' : '#e5e7eb';
+          html = `
+            <div class="w-[460px] max-w-full rounded-3xl p-4 border shadow-sm font-jakarta flex items-center gap-3.5" style="background:${bg};color:${c.text};border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload cover" class="w-12 h-12 rounded-md overflow-hidden shrink-0 cursor-pointer bg-neutral-800">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800"></div>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="clamp-1 text-sm font-semibold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="text-xs truncate" style="color:${c.muted}" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+              </div>
+              <span class="text-xs" style="color:${c.muted}" ${edAttr('duration')}>${escapeHtml(d.duration)}</span>
+            </div>`;
+          break;
+        }
+
+        case 'sp-pick': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const soft = app.dark ? '#1f1f1f' : '#f3f4f6';
+          const border = app.dark ? '#282828' : '#e5e7eb';
+          html = `
+            <div class="w-[380px] max-w-full rounded-3xl p-5 border shadow-sm font-jakarta" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="flex items-center gap-2.5 mb-3">
+                ${avatarSlot(28, false, 0)}
+                <div class="text-xs font-bold" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-xl" style="background:${soft}">
+                <div data-slot="thumb" title="Tap to upload cover" class="w-14 h-14 rounded-lg overflow-hidden shrink-0 cursor-pointer bg-neutral-800">
+                  ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800"></div>`}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-[#1ed760]">Artist Pick</div>
+                  <div class="clamp-1 text-sm font-bold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        // Instagram
+        case 'ig-reel': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[260px] max-w-full rounded-3xl p-3 border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload Reel cover" class="relative aspect-[9/16] rounded-2xl overflow-hidden cursor-pointer bg-neutral-900">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800 flex items-center justify-center text-xs text-neutral-400">Tap to upload</div>`}
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 to-transparent text-white">
+                  <div class="clamp-2 text-xs font-semibold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                  <div class="text-[11px] opacity-80 mt-1" ${edAttr('views')}>▷ ${escapeHtml(d.views.split(' ')[0])}</div>
+                </div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'ig-feed': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[420px] max-w-full rounded-3xl overflow-hidden border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="px-4 py-3 flex items-center gap-2.5">
+                ${avatarSlot(32, false, 0)}
+                <span class="text-sm font-semibold" ${edAttr('channel')}>${escapeHtml(d.channel.toLowerCase().replace(/\s+/g, ''))}</span>
+              </div>
+              ${thumbSlot('rounded-none', false, false, 0)}
+              <div class="p-4 text-sm">
+                <span class="font-semibold mr-1.5" ${edAttr('channel')}>${escapeHtml(d.channel.toLowerCase().replace(/\s+/g, ''))}</span>
+                <span ${edAttr('title')}>${escapeHtml(d.title)}</span>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'ig-explore': {
+          const bg = app.dark ? '#121212' : '#ffffff';
+          const border = app.dark ? '#27272a' : '#e5e7eb';
+          html = `
+            <div class="w-[460px] max-w-full rounded-3xl p-4 border shadow-sm font-sys grid grid-cols-3 gap-1" style="background:${bg};border-color:${border}">
+              <div data-slot="thumb" title="Tap to upload" class="aspect-square overflow-hidden cursor-pointer bg-neutral-900">
+                ${d.images.thumb ? `<img src="${d.images.thumb}" class="w-full h-full object-cover pointer-events-none" alt="" />` : `<div class="w-full h-full bg-neutral-800"></div>`}
+              </div>
+              ${NEIGHBORS.slice(0, 2).map(n => `<div class="aspect-square" style="background:${n.bg}"></div>`).join('')}
+            </div>`;
+          break;
+        }
+
+        // Discord
+        case 'dc-embed': {
+          const bg = app.dark ? '#313338' : '#ffffff';
+          const soft = app.dark ? '#2b2d31' : '#f2f3f5';
+          const border = app.dark ? '#3f4147' : '#e3e5e8';
+          html = `
+            <div class="w-[460px] max-w-full rounded-3xl p-5 border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="rounded-xl p-3.5 border-l-4 border-[#5865f2]" style="background:${soft}">
+                <div class="text-xs font-semibold" style="color:${c.muted}" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+                <div class="text-sm font-bold text-[#38bdf8] mt-1" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="mt-3 rounded-lg overflow-hidden">${thumbSlot('rounded-none', true, false, 0)}</div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        case 'dc-media': {
+          const bg = app.dark ? '#313338' : '#ffffff';
+          const border = app.dark ? '#3f4147' : '#e3e5e8';
+          html = `
+            <div class="w-[460px] max-w-full rounded-3xl p-5 border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="flex items-center gap-2.5 mb-2.5">
+                ${avatarSlot(36, false, 0)}
+                <span class="text-sm font-bold" ${edAttr('channel')}>${escapeHtml(d.channel)}</span>
+                <span class="text-xs" style="color:${c.muted}" ${edAttr('time')}>${escapeHtml(d.time)}</span>
+              </div>
+              <div class="rounded-xl overflow-hidden border" style="border-color:${border}">${thumbSlot('rounded-none', false, false, 0)}</div>
+            </div>`;
+          break;
+        }
+
+        case 'dc-stage': {
+          const bg = app.dark ? '#313338' : '#ffffff';
+          const soft = app.dark ? '#2b2d31' : '#f2f3f5';
+          const border = app.dark ? '#3f4147' : '#e3e5e8';
+          html = `
+            <div class="w-[400px] max-w-full rounded-3xl overflow-hidden border shadow-sm font-inter" style="background:${bg};color:${c.text};border-color:${border}">
+              ${thumbSlot('rounded-none', false, false, 0)}
+              <div class="p-4" style="background:${soft}">
+                <div class="text-[11px] font-bold uppercase text-[#5865f2]">Scheduled Event</div>
+                <div class="text-base font-bold mt-1" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="text-xs mt-1" style="color:${c.muted}" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+              </div>
+            </div>`;
+          break;
+        }
+
+        // LinkedIn
+        case 'li-video': {
+          const bg = app.dark ? '#1b1f23' : '#ffffff';
+          const border = app.dark ? '#333b44' : '#e5e7eb';
+          html = `
+            <div class="w-[560px] max-w-full rounded-3xl p-5 border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              <div class="flex items-center gap-3 mb-3">
+                ${avatarSlot(44, false, 0)}
+                <div>
+                  <div class="text-sm font-bold" ${edAttr('channel')}>${escapeHtml(d.channel)}</div>
+                  <div class="text-xs" style="color:${c.muted}" ${edAttr('time')}>${escapeHtml(d.time)}</div>
+                </div>
+              </div>
+              <div class="text-sm mb-3" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+              <div class="rounded-xl overflow-hidden border" style="border-color:${border}">${thumbSlot('rounded-none', false, false, 0)}</div>
+            </div>`;
+          break;
+        }
+
+        case 'li-link': {
+          const bg = app.dark ? '#1b1f23' : '#ffffff';
+          const soft = app.dark ? '#293138' : '#f3f4f6';
+          const border = app.dark ? '#333b44' : '#e5e7eb';
+          html = `
+            <div class="w-[520px] max-w-full rounded-3xl overflow-hidden border shadow-sm font-sys" style="background:${bg};color:${c.text};border-color:${border}">
+              ${thumbSlot('rounded-none', false, false, 0)}
+              <div class="p-3.5" style="background:${soft}">
+                <div class="clamp-1 text-sm font-semibold" ${edAttr('title')}>${escapeHtml(d.title)}</div>
+                <div class="text-xs mt-0.5" style="color:${c.muted}" ${edAttr('domain')}>${escapeHtml(d.domain)}</div>
+              </div>
+            </div>`;
+          break;
+        }
+      }
+
+      document.getElementById('mockupStage').innerHTML = html;
+    }
+
+    function renderBars() {
+      const pBar = document.getElementById('platformBar');
+      pBar.innerHTML = PLATFORMS.map(p => {
+        const active = p.id === app.platform;
+        return `
+          <button type="button" data-platform="${p.id}" title="${p.name}" aria-label="${p.name}" class="w-12 h-12 rounded-2xl flex items-center justify-center transition shrink-0 ${active ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white bg-neutral-100/80 dark:bg-neutral-800/60 hover:bg-neutral-200/70 dark:hover:bg-neutral-800'}">
+            ${p.svg}
+          </button>`;
+      }).join('');
+
+      const currentPlatform = PLATFORMS.find(p => p.id === app.platform) || PLATFORMS[0];
+      const tBar = document.getElementById('templateBar');
+      tBar.innerHTML = currentPlatform.templates.map(t => {
+        const active = t.id === app.template;
+        return `
+          <button type="button" data-template="${t.id}" class="px-4 py-2 rounded-xl text-sm font-semibold transition shrink-0 ${active ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white bg-neutral-100 dark:bg-neutral-800/80'}">
+            ${t.label}
+          </button>`;
+      }).join('');
+
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.innerHTML = app.dark
+        ? '<svg class="w-6 h-6 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg class="w-6 h-6 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+      document.querySelectorAll('.flag-btn').forEach(btn => {
+        const key = btn.getAttribute('data-flag');
+        const on = !!app.data[key];
+        btn.className = `flag-btn px-2.5 py-0.5 rounded-lg text-xs font-medium border transition ${on ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-neutral-900 dark:border-white' : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800'}`;
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.classList.toggle('dark', app.dark);
+      updateFavicon();
+
+      const mockupStage = document.getElementById('mockupStage');
+      const fileInput = document.getElementById('fileInput');
+
+      document.getElementById('platformBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-platform]');
+        if (!btn) return;
+        const found = PLATFORMS.find(p => p.id === btn.getAttribute('data-platform'));
+        if (!found) return;
+        app.platform = found.id;
+        app.template = found.templates[0].id;
+        renderBars();
+        renderStage();
+      });
+
+      document.getElementById('templateBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-template]');
+        if (!btn) return;
+        app.template = btn.getAttribute('data-template');
+        renderBars();
+        renderStage();
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        app.dark = !app.dark;
+        document.documentElement.classList.toggle('dark', app.dark);
+        updateFavicon();
+        renderBars();
+        renderStage();
+      });
+
+      document.querySelectorAll('.flag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-flag');
+          app.data[key] = !app.data[key];
+          renderBars();
+          renderStage();
+        });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        app.data = getDefaultState();
+        renderBars();
+        renderStage();
+      });
+
+      document.getElementById('downloadBtn').addEventListener('click', async () => {
+        const target = mockupStage.firstElementChild;
+        if (!target) return;
+        const btnText = document.getElementById('downloadBtnText');
+        const prev = btnText.textContent;
+        btnText.textContent = 'Saving...';
+        document.body.classList.add('exporting');
+        try {
+          const canvas = await html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: null,
+            logging: false
+          });
+          const a = document.createElement('a');
+          a.download = `${app.template}-preview.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        } finally {
+          document.body.classList.remove('exporting');
+          btnText.textContent = prev;
+        }
+      });
+
+      mockupStage.addEventListener('click', (e) => {
+        if (e.target.closest('[data-edit]')) return;
+        const slotEl = e.target.closest('[data-slot]');
+        if (!slotEl) return;
+        activeImgSlot = slotEl.getAttribute('data-slot');
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      mockupStage.addEventListener('input', (e) => {
+        const editEl = e.target.closest('[data-edit]');
+        if (!editEl) return;
+        const key = editEl.getAttribute('data-edit');
+        app.data[key] = editEl.innerText;
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !activeImgSlot) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          app.data.images[activeImgSlot] = ev.target.result;
+          renderStage();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      renderBars();
+      renderStage();
+    });
+  </script>
+</body>
+</html>
